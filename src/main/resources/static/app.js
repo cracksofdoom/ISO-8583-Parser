@@ -1,4 +1,4 @@
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 
 const EXAMPLE_A = '0800822000000000000004000000000000001125210025123456301';
 const EXAMPLE_B = '081082200000020000000400000000000000112521002512345600301';
@@ -10,8 +10,20 @@ const state = { result: null, comparison: false, side: 'left', tab: 'fields', bu
 /* ---------- Small helpers ---------- */
 
 const store = {
-  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
-  set(key, value) { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } }
+  get(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      /* storage unavailable */
+    }
+  },
 };
 
 function node(tag, text, className) {
@@ -21,7 +33,9 @@ function node(tag, text, className) {
   return el;
 }
 
-function plural(n, word) { return `${n} ${word}${n === 1 ? '' : 's'}`; }
+function plural(n, word) {
+  return `${n} ${word}${n === 1 ? '' : 's'}`;
+}
 
 async function copyText(text, button, idleLabel) {
   try {
@@ -30,7 +44,9 @@ async function copyText(text, button, idleLabel) {
   } catch {
     button.textContent = 'Copy failed';
   }
-  setTimeout(() => { button.textContent = idleLabel; }, 1600);
+  setTimeout(() => {
+    button.textContent = idleLabel;
+  }, 1600);
 }
 
 /* ---------- Input handling ---------- */
@@ -48,7 +64,8 @@ function updateCount(inputId, countId, hintId) {
   hint.textContent = '';
   hint.classList.remove('warn');
   if (isHexFormat()) {
-    $(countId).textContent = `${plural(Math.floor(value.length / 2), 'byte')}, ${plural(value.length, 'hex digit')}`;
+    $(countId).textContent =
+      `${plural(Math.floor(value.length / 2), 'byte')}, ${plural(value.length, 'hex digit')}`;
     if (/[^0-9a-f]/i.test(value)) hint.textContent = 'Contains characters that are not hex.';
     else if (value.length % 2 === 1) hint.textContent = 'Odd number of hex digits.';
     if (hint.textContent) hint.classList.add('warn');
@@ -68,14 +85,17 @@ function updateFormatHint() {
     : 'ASCII frame: four MTI digits, a hexadecimal bitmap, then field data. Use the hex option for binary frames.';
 }
 
-['message', 'compareMessage'].forEach(id => {
+['message', 'compareMessage'].forEach((id) => {
   $(id).addEventListener('input', updateCounts);
-  $(id).addEventListener('keydown', event => {
-    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); decode(); }
+  $(id).addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault();
+      decode();
+    }
   });
 });
 
-document.querySelectorAll('[data-clear]').forEach(button => {
+document.querySelectorAll('[data-clear]').forEach((button) => {
   button.addEventListener('click', () => {
     const target = $(button.dataset.clear);
     target.value = '';
@@ -84,7 +104,7 @@ document.querySelectorAll('[data-clear]').forEach(button => {
   });
 });
 
-document.querySelectorAll('[data-paste]').forEach(button => {
+document.querySelectorAll('[data-paste]').forEach((button) => {
   button.addEventListener('click', async () => {
     const target = $(button.dataset.paste);
     const hint = $(target.id === 'message' ? 'hintA' : 'hintB');
@@ -134,15 +154,18 @@ $('clear').addEventListener('click', () => {
 
 (function restoreSettings() {
   const format = store.get('Parser.format');
-  if (format && [...$('format').options].some(o => o.value === format)) $('format').value = format;
+  if (format && [...$('format').options].some((o) => o.value === format))
+    $('format').value = format;
   const header = store.get('Parser.header');
   if (header !== null && header !== '') $('header').value = header;
   updateCounts();
   updateFormatHint();
 })();
 
-[['format', 'Parser.format', el => el.value],
- ['header', 'Parser.header', el => el.value]].forEach(([id, key, read]) => {
+[
+  ['format', 'Parser.format', (el) => el.value],
+  ['header', 'Parser.header', (el) => el.value],
+].forEach(([id, key, read]) => {
   $(id).addEventListener('change', () => {
     store.set(key, read($(id)));
     updateCounts();
@@ -177,10 +200,17 @@ function resetResults() {
 
 /* ---------- Rendering ---------- */
 
-const DIFF_LABELS = { changed: 'Changed', left_only: 'Only in A', right_only: 'Only in B', same: 'Same', unchanged: 'Same', equal: 'Same' };
+const DIFF_LABELS = {
+  changed: 'Changed',
+  left_only: 'Only in A',
+  right_only: 'Only in B',
+  same: 'Same',
+  unchanged: 'Same',
+  equal: 'Same',
+};
 const SAME_STATUSES = ['same', 'unchanged', 'equal', 'match', 'identical'];
-const isDiff = status => !SAME_STATUSES.includes(String(status).toLowerCase());
-const statusLabel = status => {
+const isDiff = (status) => !SAME_STATUSES.includes(String(status).toLowerCase());
+const statusLabel = (status) => {
   const key = String(status).toLowerCase();
   if (DIFF_LABELS[key]) return DIFF_LABELS[key];
   const text = key.replace(/_/g, ' ');
@@ -197,7 +227,7 @@ function renderSummary() {
     ['MTI', frame.mti],
     ['Fields present', frame.presentFields.length],
     ['Bitmap', frame.bitmap],
-    ['Bytes decoded', `${frame.consumedBytes} of ${frame.totalBytes}`]
+    ['Bytes decoded', `${frame.consumedBytes} of ${frame.totalBytes}`],
   ];
   chips.forEach(([label, value], index) => {
     const chip = node('div', null, leftover !== 0 && index === 3 ? 'chip warn' : 'chip');
@@ -211,7 +241,7 @@ function renderFields() {
   const frame = primaryFrame();
   const query = $('fieldSearch').value.trim().toLowerCase();
   const all = Object.values(frame.fields);
-  const matches = all.filter(field => {
+  const matches = all.filter((field) => {
     if (!query) return true;
     const id = String(field.id).padStart(3, '0');
     return `${id} ${field.id} ${field.name} ${field.value}`.toLowerCase().includes(query);
@@ -222,11 +252,17 @@ function renderFields() {
   list.replaceChildren();
 
   if (!matches.length) {
-    list.append(node('div', all.length ? 'No fields match this filter.' : 'No fields were decoded.', 'empty-state'));
+    list.append(
+      node(
+        'div',
+        all.length ? 'No fields match this filter.' : 'No fields were decoded.',
+        'empty-state',
+      ),
+    );
     return;
   }
 
-  matches.forEach(field => {
+  matches.forEach((field) => {
     const row = node('div', null, 'field');
     row.append(node('span', String(field.id).padStart(3, '0'), 'field-id'));
 
@@ -234,7 +270,7 @@ function renderFields() {
     const hasValue = field.value !== '' && field.value !== null && field.value !== undefined;
     content.append(
       node('div', field.name, 'field-name'),
-      node('div', hasValue ? field.value : 'Empty', hasValue ? 'field-value' : 'field-value empty')
+      node('div', hasValue ? field.value : 'Empty', hasValue ? 'field-value' : 'field-value empty'),
     );
     row.append(content);
 
@@ -255,10 +291,11 @@ function markDifference(a, b) {
   while (start < min && a[start] === b[start]) start++;
   let end = 0;
   while (end < min - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
-  const build = text => {
+  const build = (text) => {
     const fragment = document.createDocumentFragment();
     fragment.append(text.slice(0, start));
-    if (text.length - end > start) fragment.append(node('mark', text.slice(start, text.length - end)));
+    if (text.length - end > start)
+      fragment.append(node('mark', text.slice(start, text.length - end)));
     fragment.append(text.slice(text.length - end));
     return fragment;
   };
@@ -280,7 +317,8 @@ function diffRow(label, id, left, right, status) {
   const hasRight = right !== null && right !== undefined;
   if (hasLeft && hasRight && String(left) !== String(right)) {
     const [fa, fb] = markDifference(String(left), String(right));
-    a.append(fa); b.append(fb);
+    a.append(fa);
+    b.append(fb);
   } else {
     a.textContent = hasLeft ? String(left) : 'Not present';
     b.textContent = hasRight ? String(right) : 'Not present';
@@ -300,13 +338,29 @@ function renderDiff() {
   const body = $('diff');
   body.replaceChildren();
 
-  const rows = [{ label: 'MTI', id: '', left: result.left.mti, right: result.right.mti, status: result.mtiStatus }];
-  result.differences.forEach(item => rows.push({
-    label: item.name, id: String(item.id).padStart(3, '0'), left: item.left, right: item.right, status: item.status
-  }));
+  const rows = [
+    {
+      label: 'MTI',
+      id: '',
+      left: result.left.mti,
+      right: result.right.mti,
+      status: result.mtiStatus,
+    },
+  ];
+  result.differences.forEach((item) =>
+    rows.push({
+      label: item.name,
+      id: String(item.id).padStart(3, '0'),
+      left: item.left,
+      right: item.right,
+      status: item.status,
+    }),
+  );
 
   const counts = {};
-  rows.forEach(row => { if (isDiff(row.status)) counts[row.status] = (counts[row.status] || 0) + 1; });
+  rows.forEach((row) => {
+    if (isDiff(row.status)) counts[row.status] = (counts[row.status] || 0) + 1;
+  });
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
   $('diffCount').textContent = total;
 
@@ -321,7 +375,7 @@ function renderDiff() {
     });
   }
 
-  const visible = $('diffOnly').checked ? rows.filter(row => isDiff(row.status)) : rows;
+  const visible = $('diffOnly').checked ? rows.filter((row) => isDiff(row.status)) : rows;
   if (!visible.length) {
     const cell = node('td', 'The two frames are identical.', 'missing');
     cell.colSpan = 4;
@@ -330,16 +384,29 @@ function renderDiff() {
     body.append(emptyRow);
     return;
   }
-  visible.forEach(row => body.append(diffRow(row.label, row.id, row.left, row.right, row.status)));
+  visible.forEach((row) =>
+    body.append(diffRow(row.label, row.id, row.left, row.right, row.status)),
+  );
 }
 
 function checkLeftover() {
-  const frames = state.comparison ? [['Message A', state.result.left], ['Message B', state.result.right]] : [['The message', state.result]];
+  const frames = state.comparison
+    ? [
+        ['Message A', state.result.left],
+        ['Message B', state.result.right],
+      ]
+    : [['The message', state.result]];
   const problems = frames
     .filter(([, frame]) => frame.consumedBytes !== frame.totalBytes)
-    .map(([name, frame]) => `${name} has ${plural(frame.totalBytes - frame.consumedBytes, 'byte')} left after the last decoded field`);
+    .map(
+      ([name, frame]) =>
+        `${name} has ${plural(frame.totalBytes - frame.consumedBytes, 'byte')} left after the last decoded field`,
+    );
   if (problems.length) {
-    setNotice(`${problems.join('. ')}. Check the input format and header bytes, or the field layout for your network.`, 'warn');
+    setNotice(
+      `${problems.join('. ')}. Check the input format and header bytes, or the field layout for your network.`,
+      'warn',
+    );
   } else {
     $('notice').hidden = true;
   }
@@ -347,7 +414,7 @@ function checkLeftover() {
 
 function setTab(name, focus) {
   state.tab = name;
-  document.querySelectorAll('.tab').forEach(tab => {
+  document.querySelectorAll('.tab').forEach((tab) => {
     const active = tab.dataset.tab === name;
     tab.setAttribute('aria-selected', String(active));
     tab.tabIndex = active ? 0 : -1;
@@ -364,7 +431,9 @@ function render(result, comparison) {
 
   $('fieldSearch').value = '';
   $('sideToggle').hidden = !comparison;
-  document.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.side === 'left')));
+  document
+    .querySelectorAll('[data-side]')
+    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.side === 'left')));
   $('tab-diff').hidden = !comparison;
 
   renderSummary();
@@ -384,11 +453,11 @@ function render(result, comparison) {
 
 /* ---------- Result interactions ---------- */
 
-document.querySelectorAll('.tab').forEach(tab => {
+document.querySelectorAll('.tab').forEach((tab) => {
   tab.addEventListener('click', () => setTab(tab.dataset.tab));
-  tab.addEventListener('keydown', event => {
+  tab.addEventListener('keydown', (event) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-    const tabs = [...document.querySelectorAll('.tab')].filter(t => !t.hidden);
+    const tabs = [...document.querySelectorAll('.tab')].filter((t) => !t.hidden);
     const index = tabs.indexOf(tab);
     let next = index;
     if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
@@ -400,19 +469,27 @@ document.querySelectorAll('.tab').forEach(tab => {
   });
 });
 
-$('fieldSearch').addEventListener('input', () => { if (state.result) renderFields(); });
-$('diffOnly').addEventListener('change', () => { if (state.result && state.comparison) renderDiff(); });
+$('fieldSearch').addEventListener('input', () => {
+  if (state.result) renderFields();
+});
+$('diffOnly').addEventListener('change', () => {
+  if (state.result && state.comparison) renderDiff();
+});
 
-document.querySelectorAll('[data-side]').forEach(button => {
+document.querySelectorAll('[data-side]').forEach((button) => {
   button.addEventListener('click', () => {
     state.side = button.dataset.side;
-    document.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    document
+      .querySelectorAll('[data-side]')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
     renderSummary();
     renderFields();
   });
 });
 
-$('copy').addEventListener('click', () => { if (state.result) copyText(JSON.stringify(state.result, null, 2), $('copy'), 'Copy JSON'); });
+$('copy').addEventListener('click', () => {
+  if (state.result) copyText(JSON.stringify(state.result, null, 2), $('copy'), 'Copy JSON');
+});
 
 $('download').addEventListener('click', () => {
   if (!state.result) return;
@@ -434,7 +511,7 @@ function requestFor(message) {
     message: cleaned(message),
     format: $('format').value,
     headerBytes: Number($('header').value) || 0,
-    revealSensitive: false
+    revealSensitive: false,
   };
 }
 
@@ -459,7 +536,12 @@ async function decode({ scroll = true } = {}) {
   }
 
   const headerValue = Number($('header').value);
-  if ($('header').value.trim() === '' || !Number.isInteger(headerValue) || headerValue < 0 || headerValue > 64) {
+  if (
+    $('header').value.trim() === '' ||
+    !Number.isInteger(headerValue) ||
+    headerValue < 0 ||
+    headerValue > 64
+  ) {
     hideOutput();
     state.result = null;
     setNotice('Header bytes must be a whole number from 0 to 64.', 'error');
@@ -468,19 +550,29 @@ async function decode({ scroll = true } = {}) {
   }
 
   const comparison = cleaned(second).length > 0;
-  const body = comparison ? { left: requestFor(first), right: requestFor(second) } : requestFor(first);
+  const body = comparison
+    ? { left: requestFor(first), right: requestFor(second) }
+    : requestFor(first);
 
   setBusy(true);
   try {
-    const response = await fetch(comparison ? '/api/v1/messages/compare' : '/api/v1/messages/parse', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
+    const response = await fetch(
+      comparison ? '/api/v1/messages/compare' : '/api/v1/messages/parse',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      },
+    );
     let result = null;
-    try { result = await response.json(); } catch { /* handled below */ }
+    try {
+      result = await response.json();
+    } catch {
+      /* handled below */
+    }
     if (!response.ok || !result) {
-      const detail = result && result.error ? result.error : 'The decoder returned an unexpected response';
+      const detail =
+        result && result.error ? result.error : 'The decoder returned an unexpected response';
       const where = result && result.offset != null ? ` (at byte ${result.offset})` : '';
       throw new Error(`${detail}${where}`);
     }
@@ -493,7 +585,12 @@ async function decode({ scroll = true } = {}) {
     state.result = null;
     hideOutput();
     const offline = error instanceof TypeError;
-    setNotice(offline ? 'Could not reach the decoder service. Check your connection and try again.' : error.message, 'error');
+    setNotice(
+      offline
+        ? 'Could not reach the decoder service. Check your connection and try again.'
+        : error.message,
+      'error',
+    );
   } finally {
     setBusy(false);
   }
