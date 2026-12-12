@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="How the ISO 8583 primary and secondary bitmaps announce which data elements a message carries."
+    />
+    <meta name="theme-color" content="#0b1118" />
+    <title>Bitmap — Parser</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='1.5' y='1.5' width='12' height='12' rx='2' fill='none' stroke='%2364d7bd' stroke-width='1.8'/%3E%3Crect x='8.5' y='8.5' width='12' height='12' rx='2' fill='%2364d7bd'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      href="./fonts/ibm-plex-sans-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Parser home">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <rect
+            x="1.5"
+            y="1.5"
+            width="12"
+            height="12"
+            rx="2"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          />
+          <rect
+            x="8.5"
+            y="8.5"
+            width="12"
+            height="12"
+            rx="2"
+            fill="currentColor"
+            opacity=".35"
+            stroke="currentColor"
+            stroke-width="1.8"
+          />
+        </svg>
+        <span class="brand-name">Parser</span>
+        <span class="brand-sub">ISO 8583 workbench</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="./">Decoder</a>
+        <a href="learn.html">Learn</a>
+        <a href="mti.html">MTI</a>
+        <a href="bitmap.html" aria-current="page">Bitmap</a>
+        <a href="data-elements.html">Data elements</a>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section id="bitmap-guide" class="concept-section page-top" aria-labelledby="bitmap-title">
+        <div class="concept-heading">
+          <h1 id="bitmap-title">Bitmap — the message’s index</h1>
+          <p>
+            The bitmap is a compact sequence of bits. It does not carry field values; it tells the
+            receiver which data elements appear in the payload.
+          </p>
+        </div>
+        <div class="bitmap-layout">
+          <div class="bitmap-demo">
+            <div class="bitmap-demo-head">
+              <span>Primary bitmap · 64 bits</span><code>7238 0000 0000 0000</code>
+            </div>
+            <div
+              class="bitmap-grid"
+              role="img"
+              aria-label="Bits 2, 3, 4, 7, 11, 12 and 13 are set; all others are unset"
+            >
+              <span class="off">1</span><span class="on">2</span><span class="on">3</span
+              ><span class="on">4</span><span class="off">5</span><span class="off">6</span
+              ><span class="on">7</span><span class="off">8</span><span class="off">9</span
+              ><span class="off">10</span><span class="on">11</span><span class="on">12</span
+              ><span class="on">13</span><span class="off">14</span><span class="off">15</span
+              ><span class="off">16</span><span class="off">17</span><span class="off">18</span
+              ><span class="off">19</span><span class="off">20</span><span class="off">21</span
+              ><span class="off">22</span><span class="off">23</span><span class="off">24</span
+              ><span class="off">25</span><span class="off">26</span><span class="off">27</span
+              ><span class="off">28</span><span class="off">29</span><span class="off">30</span
+              ><span class="off">31</span><span class="off">32</span><span class="off">33</span
+              ><span class="off">34</span><span class="off">35</span><span class="off">36</span
+              ><span class="off">37</span><span class="off">38</span><span class="off">39</span
+              ><span class="off">40</span><span class="off">41</span><span class="off">42</span
+              ><span class="off">43</span><span class="off">44</span><span class="off">45</span
+              ><span class="off">46</span><span class="off">47</span><span class="off">48</span
+              ><span class="off">49</span><span class="off">50</span><span class="off">51</span
+              ><span class="off">52</span><span class="off">53</span><span class="off">54</span
+              ><span class="off">55</span><span class="off">56</span><span class="off">57</span
+              ><span class="off">58</span><span class="off">59</span><span class="off">60</span
+              ><span class="off">61</span><span class="off">62</span><span class="off">63</span
+              ><span class="off">64</span>
+            </div>
+            <div class="bitmap-legend">
+              <span><i class="legend-on"></i> Set bit = field included</span
+              ><span><i class="legend-off"></i> Unset bit = field omitted</span>
+            </div>
+            <div class="bitmap-note">
+              Bit 1 is a special indicator: when set in the primary bitmap, a secondary bitmap is
+              present.
+            </div>
+          </div>
+          <div class="bitmap-copy">
+            <article>
+              <h3>Primary bitmap</h3>
+              <p>
+                Usually covers DE 1–64. The first bit is used to indicate whether a secondary bitmap
+                follows; in many profiles DE 1 is not treated as an ordinary field.
+              </p>
+            </article>
+            <article>
+              <h3>Secondary bitmap</h3>
+              <p>
+                Extends the map to DE 65–128. Its presence is signaled by the primary bitmap’s first
+                bit.
+              </p>
+            </article>
+            <article>
+              <h3>Why it matters</h3>
+              <p>
+                Without the bitmap, the receiver cannot reliably know which fields are present—or
+                where the next field begins when lengths vary.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <aside class="try-it">
+        <div>
+          <h2>See it in a real frame</h2>
+          <p>Load the sample messages in the decoder and inspect every field.</p>
+        </div>
+        <a class="btn btn-primary" href="./?sample">Open with sample messages</a>
+      </aside>
+
+      <nav class="pager" aria-label="Guide pages">
+        <a class="pager-link prev" href="mti.html"
+          ><svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M13 8H3M7 4L3 8l4 4" /></svg
+          ><span><small>Previous</small>MTI</span></a
+        >
+        <a class="pager-link next" href="data-elements.html"
+          ><span><small>Next</small>Data elements</span
+          ><svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" /></svg
+        ></a>
+      </nav>
+    </main>
+
+    <footer>
+      <span class="footer-name">Parser</span>
+      <span
+        >Built to make payment messages easier to read. Confirm field layouts against your network
+        specification.</span
+      >
+    </footer>
+  </body>
+</html>

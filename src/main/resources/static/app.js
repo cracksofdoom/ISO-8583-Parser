@@ -126,7 +126,7 @@ $('swap').addEventListener('click', () => {
   updateCounts();
 });
 
-function loadExample(scrollToWorkbench = false) {
+function loadExample() {
   $('format').value = 'ASCII_HEX_BITMAP';
   store.set('Parser.format', $('format').value);
   $('header').value = '0';
@@ -135,12 +135,10 @@ function loadExample(scrollToWorkbench = false) {
   $('compareMessage').value = EXAMPLE_B;
   updateCounts();
   updateFormatHint();
-  if (scrollToWorkbench) $('workbench').scrollIntoView();
   $('decode').focus({ preventScroll: true });
 }
 
-$('example').addEventListener('click', () => loadExample());
-$('heroExample').addEventListener('click', () => loadExample(true));
+$('example').addEventListener('click', loadExample);
 
 $('clear').addEventListener('click', () => {
   $('message').value = '';
@@ -313,16 +311,22 @@ function diffRow(label, id, left, right, status) {
 
   const a = node('td', null, 'a');
   const b = node('td', null, 'b');
+  a.dataset.label = 'A';
+  b.dataset.label = 'B';
   const hasLeft = left !== null && left !== undefined;
   const hasRight = right !== null && right !== undefined;
+  const va = node('span');
+  const vb = node('span');
   if (hasLeft && hasRight && String(left) !== String(right)) {
     const [fa, fb] = markDifference(String(left), String(right));
-    a.append(fa);
-    b.append(fb);
+    va.append(fa);
+    vb.append(fb);
   } else {
-    a.textContent = hasLeft ? String(left) : 'Not present';
-    b.textContent = hasRight ? String(right) : 'Not present';
+    va.textContent = hasLeft ? String(left) : 'Not present';
+    vb.textContent = hasRight ? String(right) : 'Not present';
   }
+  a.append(va);
+  b.append(vb);
   if (!hasLeft) a.classList.add('missing');
   if (!hasRight) b.classList.add('missing');
   row.append(a, b);
@@ -519,7 +523,7 @@ function setBusy(busy) {
   state.busy = busy;
   $('decode').disabled = busy;
   $('decode').setAttribute('aria-busy', String(busy));
-  $('decode').querySelector('.btn-label').textContent = busy ? 'Decoding...' : DECODE_LABEL;
+  $('decode').querySelector('.btn-label').textContent = busy ? 'Decoding…' : DECODE_LABEL;
 }
 
 async function decode({ scroll = true } = {}) {
@@ -597,3 +601,16 @@ async function decode({ scroll = true } = {}) {
 }
 
 $('decode').addEventListener('click', () => decode());
+
+/* ---------- Page chrome ---------- */
+
+// Show the platform's own modifier key in the shortcut hint.
+if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
+  document.querySelectorAll('kbd[data-mod]').forEach((k) => (k.textContent = '⌘'));
+}
+
+// Guide pages link here with ?sample to open the decoder with the example frames loaded.
+if (new URLSearchParams(location.search).has('sample')) {
+  loadExample();
+  history.replaceState(null, '', location.pathname);
+}

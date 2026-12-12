@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Common ISO 8583 data elements such as processing code, amount, STAN, response code and currency."
+    />
+    <meta name="theme-color" content="#0b1118" />
+    <title>Data elements — Parser</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='1.5' y='1.5' width='12' height='12' rx='2' fill='none' stroke='%2364d7bd' stroke-width='1.8'/%3E%3Crect x='8.5' y='8.5' width='12' height='12' rx='2' fill='%2364d7bd'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      href="./fonts/ibm-plex-sans-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Parser home">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <rect
+            x="1.5"
+            y="1.5"
+            width="12"
+            height="12"
+            rx="2"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          />
+          <rect
+            x="8.5"
+            y="8.5"
+            width="12"
+            height="12"
+            rx="2"
+            fill="currentColor"
+            opacity=".35"
+            stroke="currentColor"
+            stroke-width="1.8"
+          />
+        </svg>
+        <span class="brand-name">Parser</span>
+        <span class="brand-sub">ISO 8583 workbench</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="./">Decoder</a>
+        <a href="learn.html">Learn</a>
+        <a href="mti.html">MTI</a>
+        <a href="bitmap.html">Bitmap</a>
+        <a href="data-elements.html" aria-current="page">Data elements</a>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section id="data-elements" class="concept-section page-top" aria-labelledby="de-title">
+        <div class="concept-heading">
+          <h1 id="de-title">Data elements — the actual details</h1>
+          <p>
+            Each DE has a number and a defined data format. The bitmap announces presence; the data
+            element holds the value.
+          </p>
+        </div>
+        <div class="de-table-wrap">
+          <table class="de-table">
+            <thead>
+              <tr>
+                <th>DE</th>
+                <th>Common name</th>
+                <th>What it tells you</th>
+                <th>Example</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>3</td>
+                <td>Processing code</td>
+                <td>Transaction type and processing context</td>
+                <td><code>000000</code></td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>Amount, transaction</td>
+                <td>Transaction amount, often in minor units</td>
+                <td><code>000000001250</code></td>
+              </tr>
+              <tr>
+                <td>7</td>
+                <td>Transmission date & time</td>
+                <td>When the message was transmitted</td>
+                <td><code>1125183045</code></td>
+              </tr>
+              <tr>
+                <td>11</td>
+                <td>System trace audit number</td>
+                <td>Trace value used to follow a transaction</td>
+                <td><code>123456</code></td>
+              </tr>
+              <tr>
+                <td>39</td>
+                <td>Response code</td>
+                <td>Outcome or reason code returned by the receiver</td>
+                <td><code>00</code></td>
+              </tr>
+              <tr>
+                <td>49</td>
+                <td>Currency code, transaction</td>
+                <td>Currency represented by a numeric code</td>
+                <td><code>840</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="de-callout">
+          <svg class="callout-icon" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" />
+            <path d="M10 9v5M10 6.2v.1" />
+          </svg>
+          <div>
+            <b>Field definitions are profile-specific.</b>
+            <p>
+              Names, allowed values, lengths, encodings and even field usage may differ between
+              processors and payment networks. Treat these as common examples—not a universal field
+              dictionary.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="try-it">
+        <div>
+          <h2>See it in a real frame</h2>
+          <p>Load the sample messages in the decoder and inspect every field.</p>
+        </div>
+        <a class="btn btn-primary" href="./?sample">Open with sample messages</a>
+      </aside>
+
+      <nav class="pager" aria-label="Guide pages">
+        <a class="pager-link prev" href="bitmap.html"
+          ><svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M13 8H3M7 4L3 8l4 4" /></svg
+          ><span><small>Previous</small>Bitmap</span></a
+        >
+        <span></span>
+      </nav>
+    </main>
+
+    <footer>
+      <span class="footer-name">Parser</span>
+      <span
+        >Built to make payment messages easier to read. Confirm field layouts against your network
+        specification.</span
+      >
+    </footer>
+  </body>
+</html>

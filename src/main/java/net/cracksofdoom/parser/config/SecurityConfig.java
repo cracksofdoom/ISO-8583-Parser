@@ -31,8 +31,9 @@ public class SecurityConfig {
                         .referrerPolicy(referrer -> referrer.policy(
                                 org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/app.js",
-                                "/styles.css",
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/learn.html",
+                                "/mti.html", "/bitmap.html", "/data-elements.html", "/app.js",
+                                "/styles.css", "/fonts/*.woff2",
                                 "/actuator/health")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/messages/parse",

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="How the four digits of an ISO 8583 Message Type Indicator describe version, class, function and origin."
+    />
+    <meta name="theme-color" content="#0b1118" />
+    <title>MTI: Message Type Indicator — Parser</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='1.5' y='1.5' width='12' height='12' rx='2' fill='none' stroke='%2364d7bd' stroke-width='1.8'/%3E%3Crect x='8.5' y='8.5' width='12' height='12' rx='2' fill='%2364d7bd'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      href="./fonts/ibm-plex-sans-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Parser home">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <rect
+            x="1.5"
+            y="1.5"
+            width="12"
+            height="12"
+            rx="2"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          />
+          <rect
+            x="8.5"
+            y="8.5"
+            width="12"
+            height="12"
+            rx="2"
+            fill="currentColor"
+            opacity=".35"
+            stroke="currentColor"
+            stroke-width="1.8"
+          />
+        </svg>
+        <span class="brand-name">Parser</span>
+        <span class="brand-sub">ISO 8583 workbench</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="./">Decoder</a>
+        <a href="learn.html">Learn</a>
+        <a href="mti.html" aria-current="page">MTI</a>
+        <a href="bitmap.html">Bitmap</a>
+        <a href="data-elements.html">Data elements</a>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section id="mti-guide" class="concept-section page-top" aria-labelledby="mti-title">
+        <div class="concept-heading">
+          <h1 id="mti-title">MTI — the message’s intent</h1>
+          <p>
+            The MTI is four digits. Each position adds context about the message, rather than
+            describing a transaction field.
+          </p>
+        </div>
+        <div class="concept-layout">
+          <div class="mti-card">
+            <div class="mti-digits">
+              <span><b>0</b><small>Version</small></span
+              ><span><b>2</b><small>Class</small></span
+              ><span><b>0</b><small>Function</small></span
+              ><span><b>0</b><small>Origin</small></span>
+            </div>
+            <div class="mti-example">
+              <span>Example MTI</span><code>0200</code>
+              <p>Financial transaction request</p>
+            </div>
+          </div>
+          <div class="mti-breakdown">
+            <article>
+              <span class="digit-index">Digit 1</span>
+              <h3>Version</h3>
+              <p>Identifies the ISO 8583 version family used by the message.</p>
+            </article>
+            <article>
+              <span class="digit-index">Digit 2</span>
+              <h3>Message class</h3>
+              <p>
+                Broad category such as authorization, financial, reversal, reconciliation or network
+                management.
+              </p>
+            </article>
+            <article>
+              <span class="digit-index">Digit 3</span>
+              <h3>Message function</h3>
+              <p>
+                Indicates whether it is a request, response, advice, notification or another message
+                role.
+              </p>
+            </article>
+            <article>
+              <span class="digit-index">Digit 4</span>
+              <h3>Message origin</h3>
+              <p>
+                Describes where the message originated or its role in the exchange, depending on the
+                version/profile.
+              </p>
+            </article>
+          </div>
+        </div>
+        <div class="mti-pairs">
+          <span><b>0200</b> Financial request</span><span><b>0210</b> Financial response</span
+          ><span><b>0400</b> Reversal request</span><span><b>0800</b> Network management</span
+          ><small>Examples are common conventions; exact MTI usage depends on your network.</small>
+        </div>
+      </section>
+
+      <aside class="try-it">
+        <div>
+          <h2>See it in a real frame</h2>
+          <p>Load the sample messages in the decoder and inspect every field.</p>
+        </div>
+        <a class="btn btn-primary" href="./?sample">Open with sample messages</a>
+      </aside>
+
+      <nav class="pager" aria-label="Guide pages">
+        <a class="pager-link prev" href="learn.html"
+          ><svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M13 8H3M7 4L3 8l4 4" /></svg
+          ><span><small>Previous</small>Learn</span></a
+        >
+        <a class="pager-link next" href="bitmap.html"
+          ><span><small>Next</small>Bitmap</span
+          ><svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" /></svg
+        ></a>
+      </nav>
+    </main>
+
+    <footer>
+      <span class="footer-name">Parser</span>
+      <span
+        >Built to make payment messages easier to read. Confirm field layouts against your network
+        specification.</span
+      >
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="A short guide to ISO 8583 payment messages: the MTI, the bitmap and data elements, and how a frame is read."
+    />
+    <meta name="theme-color" content="#0b1118" />
+    <title>Learn ISO 8583 — Parser</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='1.5' y='1.5' width='12' height='12' rx='2' fill='none' stroke='%2364d7bd' stroke-width='1.8'/%3E%3Crect x='8.5' y='8.5' width='12' height='12' rx='2' fill='%2364d7bd'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      href="./fonts/ibm-plex-sans-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Parser home">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <rect
+            x="1.5"
+            y="1.5"
+            width="12"
+            height="12"
+            rx="2"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          />
+          <rect
+            x="8.5"
+            y="8.5"
+            width="12"
+            height="12"
+            rx="2"
+            fill="currentColor"
+            opacity=".35"
+            stroke="currentColor"
+            stroke-width="1.8"
+          />
+        </svg>
+        <span class="brand-name">Parser</span>
+        <span class="brand-sub">ISO 8583 workbench</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="./">Decoder</a>
+        <a href="learn.html" aria-current="page">Learn</a>
+        <a href="mti.html">MTI</a>
+        <a href="bitmap.html">Bitmap</a>
+        <a href="data-elements.html">Data elements</a>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="intro" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <h1 id="page-title">Payments speak in bytes.<br /><span>Now you can read them.</span></h1>
+          <p>
+            Decode a raw transaction frame into its message type, bitmap and data elements. Explore
+            what each field means—or compare two messages to find exactly what changed.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="./">Open the decoder</a>
+            <a class="btn btn-outline" href="./?sample">Try sample messages</a>
+          </div>
+          <p class="hero-note">
+            <span>Local-first workflow</span> · No account · Raw messages are not stored by this
+            page
+          </p>
+        </div>
+        <figure class="hero-visual" aria-label="An ISO 8583 frame split into its three parts">
+          <figcaption class="visual-caption">
+            <span>Anatomy of a frame</span><span>0200 · financial request</span>
+          </figcaption>
+          <code class="frame-strip" aria-hidden="true"
+            ><span class="seg seg-mti">0200</span
+            ><span class="seg seg-bitmap">7238000000000000</span
+            ><span class="seg seg-de">16411111111111111100000000000012500…</span></code
+          >
+          <ol class="message-stack">
+            <li class="stack-item stack-mti">
+              <i class="swatch"></i>
+              <div><span class="stack-label">MTI</span><small>Message type indicator</small></div>
+              <code>0200</code>
+            </li>
+            <li class="stack-item stack-bitmap">
+              <i class="swatch"></i>
+              <div>
+                <span class="stack-label">Bitmap</span><small>Presence map · 64 bits</small>
+              </div>
+              <code>7238 0000 0000 0000</code>
+            </li>
+            <li class="stack-item stack-de">
+              <i class="swatch"></i>
+              <div>
+                <span class="stack-label">Data elements</span><small>Transaction details</small>
+              </div>
+              <code>DE 2 · 3 · 4 · 7 · …</code>
+            </li>
+          </ol>
+          <p class="visual-bottom">
+            The bitmap says which fields follow, so the frame can be read in order.
+          </p>
+        </figure>
+      </section>
+
+      <section class="quick-explainer" id="message-anatomy" aria-label="ISO 8583 message anatomy">
+        <div class="quick-title">
+          <h2>One frame. Three building blocks.</h2>
+          <p>
+            Each part has a job. Together, they make a compact message that payment systems can
+            understand.
+          </p>
+        </div>
+        <div class="anatomy-grid">
+          <a class="anatomy-card card-mti" href="mti.html">
+            <h3>MTI</h3>
+            <p>What kind of message is this—and what stage of the exchange?</p>
+            <span class="anatomy-link"
+              >Explore MTI
+              <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" /></svg
+            ></span>
+          </a>
+          <a class="anatomy-card card-bitmap" href="bitmap.html">
+            <h3>Bitmap</h3>
+            <p>A compact map that tells you which data elements are present.</p>
+            <span class="anatomy-link"
+              >Explore bitmap
+              <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" /></svg
+            ></span>
+          </a>
+          <a class="anatomy-card card-de" href="data-elements.html">
+            <h3>Data elements</h3>
+            <p>The actual values—amount, trace, currency, card and response details.</p>
+            <span class="anatomy-link"
+              >Explore fields
+              <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" /></svg
+            ></span>
+          </a>
+        </div>
+      </section>
+
+      <section id="how-it-works" class="guide-section" aria-labelledby="guide-title">
+        <div class="guide-heading">
+          <h2 id="guide-title">How a message is read</h2>
+          <p>
+            The decoder starts at the front of the frame and uses the bitmap to know which fields to
+            read next. Field definitions and encodings can vary by payment network.
+          </p>
+        </div>
+        <div class="steps">
+          <article>
+            <span class="step-number">Step 1</span>
+            <h3>Read the MTI</h3>
+            <p>
+              The four-character Message Type Indicator describes the message version, class,
+              function and origin. For example, <code>0200</code> commonly represents a financial
+              transaction request.
+            </p>
+          </article>
+          <article>
+            <span class="step-number">Step 2</span>
+            <h3>Check the bitmap</h3>
+            <p>
+              Each bit maps to a data-element number. A set bit means that field is included. The
+              first bit can signal that a secondary bitmap follows.
+            </p>
+          </article>
+          <article>
+            <span class="step-number">Step 3</span>
+            <h3>Read data elements</h3>
+            <p>
+              Fields are interpreted in numeric order using each element’s format and length
+              rules—fixed, variable, numeric, text or binary.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="about-iso" class="about-section" aria-labelledby="about-title">
+        <div>
+          <h2 id="about-title">What is ISO 8583?</h2>
+        </div>
+        <div class="about-copy">
+          <p>
+            ISO 8583 is an international standard for exchanging electronic messages between systems
+            involved in card-based financial transactions. It defines a message structure and
+            conventions for carrying transaction information, including requests, responses,
+            reversals and network-management messages.
+          </p>
+          <p>
+            Think of it as a shared envelope and vocabulary for payment messages. The standard
+            provides the structure, while individual payment networks and processors define the
+            detailed field rules, values and operational behavior used in their environment.
+          </p>
+          <p>
+            Parser helps developers and analysts explore that structure, troubleshoot integrations,
+            and compare message frames. Always validate decoded fields against the specification for
+            your processor or network.
+          </p>
+          <a href="./">Inspect a message</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span class="footer-name">Parser</span>
+      <span
+        >Built to make payment messages easier to read. Confirm field layouts against your network
+        specification.</span
+      >
+    </footer>
+  </body>
+</html>
