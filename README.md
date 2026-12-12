@@ -2,6 +2,26 @@
 
 A Spring Boot 3 application with a browser workbench and JSON API for inspecting and comparing ISO 8583 frames. The browser site and API are served from the same origin. The existing `net.cracksofdoom.parser.field` library remains in the JAR.
 
+## Screenshots
+
+**Decoder.** Paste one frame to decode it, or two to compare them field by field. Changed characters are highlighted.
+
+![Decoder comparing two 0800 network management messages](docs/screenshots/decoder.png)
+
+**Decoded fields.** A summary of the MTI, bitmap and bytes consumed, then every data element with a filter and a per-field copy button. Switch between message A and message B.
+
+![Decoded fields for message A](docs/screenshots/decoded-fields.png)
+
+**Learn pages.** A short guide to how a frame is put together, with a page each for the MTI, the bitmap and common data elements.
+
+![Learn overview with the anatomy of a 0200 frame](docs/screenshots/learn.png)
+
+![Bitmap guide showing the bits set by 7238 0000 0000 0000](docs/screenshots/bitmap-guide.png)
+
+**Mobile.** On small screens the comparison table becomes stacked cards.
+
+<img src="docs/screenshots/mobile-compare.png" alt="Comparison results on a phone" width="320" />
+
 ## Run locally
 
 Requires JDK 17+. The Maven wrapper downloads the configured Maven version automatically.
@@ -68,4 +88,4 @@ Types are `FIXED`, `LVAR`, `LLVAR`, `LLLVAR`. Value encodings are `ASCII`, `BCD`
 - `core`: stateless ISO frame decoder
 - `config`: Spring Security, CORS and rate limiting
 - `field`: original reusable field library
-- `resources/static`: bundled browser workbench
+- `resources/static`: bundled browser workbench: the decoder (`index.html`) and guide pages (`learn.html`, `mti.html`, `bitmap.html`, `data-elements.html`)
